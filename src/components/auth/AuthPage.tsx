@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from '@tanstack/react-router';
 import { Trophy } from 'lucide-react';
+import { Eye, EyeOff, Trophy } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { supabase } from '@/integrations/supabase/client';
@@ -19,6 +20,7 @@ export function AuthPage() {
   const signupAllowed = invitationMode || registrationMode;
   const [mode, setMode] = useState<'signup' | 'signin'>(signupAllowed ? 'signup' : 'signin');
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({ firstName: '', lastName: '', email: '', phone: '', password: '' });
 
   function update(key: keyof typeof form, value: string) {
@@ -146,6 +148,7 @@ export function AuthPage() {
 
               <div><Label>Email</Label><Input type="email" value={form.email} onChange={(event) => update('email', event.target.value)} required /></div>
               <div><Label>Password</Label><Input type="password" minLength={8} value={form.password} onChange={(event) => update('password', event.target.value)} required /></div>
+              <div><Label>Password</Label><div className="relative"><Input type={showPassword ? 'text' : 'password'} minLength={8} value={form.password} onChange={(event) => update('password', event.target.value)} required className="pr-10" /><Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-9 w-9" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>{showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></div></div>
 
               {invitationMode && <p className="rounded-md border border-primary/30 bg-primary/5 p-3 text-xs text-muted-foreground">This link is restricted to the email address selected by the League Owner.</p>}
 
