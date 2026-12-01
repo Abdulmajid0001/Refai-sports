@@ -29,13 +29,15 @@ function AuthCallbackPage() {
       }
 
       const inviteToken = new URLSearchParams(window.location.search).get('invite');
+      let invitedRole: UserRole | undefined;
       if (inviteToken) {
-        const { error: inviteError } = await supabase.rpc('accept_staff_invitation', { p_token: inviteToken });
+        const { data: invitation, error: inviteError } = await supabase.rpc('accept_staff_invitation', { p_token: inviteToken });
         if (inviteError) {
           toast.error(inviteError.message);
           navigate({ to: '/auth' });
           return;
         }
+        invitedRole = invitation?.[0]?.role as UserRole | undefined;
       }
 
       const { data: profile } = await supabase
@@ -46,7 +48,11 @@ function AuthCallbackPage() {
 
       toast.success('Account confirmed successfully');
 
-      navigate({ to: dashboardForRole(profile?.role as UserRole | undefined) as never });
+      if (invitedRole === 'team_owner' && inviteToken) {
+        window.location.assign(`/dashboard/team/register?invite=${encodeURIComponent(inviteToken)}`);
+        return;
+      }
+      navigate({ to: dashboardForRole(invitedRole ?? profile?.role as UserRole | undefined) as never });
     }
 
     finishAuth();
