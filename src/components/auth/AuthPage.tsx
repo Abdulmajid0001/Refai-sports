@@ -32,6 +32,14 @@ export function AuthPage() {
     return data?.[0]?.role as UserRole | undefined;
   }
 
+  function continueAfterAuthentication(role?: UserRole) {
+    if (role === 'team_owner' && invitationToken) {
+      window.location.assign(`/dashboard/team/register?invite=${encodeURIComponent(invitationToken)}`);
+      return;
+    }
+    navigate({ to: dashboardForRole(role) as never });
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setLoading(true);
@@ -51,7 +59,7 @@ export function AuthPage() {
           .eq('id', data.user.id)
           .maybeSingle();
         if (profileError) throw profileError;
-        navigate({ to: dashboardForRole(invitedRole ?? profile?.role) as never });
+        continueAfterAuthentication(invitedRole ?? profile?.role as UserRole | undefined);
         return;
       }
 
@@ -83,7 +91,7 @@ export function AuthPage() {
 
       const invitedRole = await acceptInvitation();
       toast.success(invitationMode ? 'Invitation accepted.' : 'League Owner account created. Your registration is awaiting approval.');
-      navigate({ to: dashboardForRole(invitedRole ?? (invitationMode ? 'viewer' : 'league_owner')) as never });
+      continueAfterAuthentication(invitedRole ?? (invitationMode ? 'viewer' : 'league_owner'));
     } catch (error: unknown) {
       toast.error(error instanceof Error ? error.message : 'Authentication failed');
     } finally {
