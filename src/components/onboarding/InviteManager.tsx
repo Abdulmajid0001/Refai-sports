@@ -12,6 +12,7 @@ export function InviteManager({ leagueId }: { leagueId: string | null }) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [email, setEmail] = useState('');
+  const [inviteLink, setInviteLink] = useState('');
 
   const { data } = useQuery({
     queryKey: ['team-invites', leagueId],
@@ -25,20 +26,23 @@ export function InviteManager({ leagueId }: { leagueId: string | null }) {
 
   async function createInvite() {
     if (!user || !leagueId) return toast.error('Create a league first');
-    const token = crypto.randomUUID();
-    const { error } = await supabase.from('team_invites').insert({ league_registration_id: leagueId, created_by: user.id, email, token, role: 'team_owner' });
+    const { data, error } = await supabase.rpc('create_team_owner_invitation' as never, { p_league_registration_id: leagueId, p_email: email } as never);
     if (error) return toast.error(error.message);
+    const invitation = (data as unknown as Array<{ token: string }> | null)?.[0];
+    if (!invitation?.token) return toast.error('Could not create a team invitation');
     setEmail('');
-    toast.success('Team invite created');
+    setInviteLink(`${window.location.origin}/auth?invite=${encodeURIComponent(invitation.token)}`);
+    toast.success('Team Owner invitation created');
     qc.invalidateQueries({ queryKey: ['team-invites', leagueId] });
   }
 
   return (
     <Card>
-      <CardHeader><CardTitle>Team Invite Links</CardTitle></CardHeader>
+      <CardHeader><CardTitle>Invite a Team Owner</CardTitle></CardHeader>
       <CardContent className="space-y-4">
-        <div className="grid gap-3 md:grid-cols-[1fr_auto]"><div><Label>Team owner email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div><Button className="self-end" onClick={createInvite}>Create invite</Button></div>
-        <div className="space-y-2">{(data ?? []).map((invite: any) => <div key={invite.id} className="rounded border p-3 text-sm"><div className="font-mono">{invite.token}</div><div className="text-muted-foreground">{invite.email || 'No email'} / {invite.used_at ? 'Used' : 'Unused'}</div></div>)}</div>
+        <div className="grid gap-3 md:grid-cols-[1fr_auto]"><div><Label>Team owner email</Label><Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} /></div><Button className="self-end" onClick={createInvite}>Create invitation</Button></div>
+        {inviteLink && <div className="space-y-2 rounded-md border bg-muted/30 p-3"><Label>Share this link with the invited Team Owner</Label><div className="break-all text-sm">{inviteLink}</div><Button type="button" size="sm" variant="outline" onClick={() => { navigator.clipboard.writeText(inviteLink); toast.success('Invitation link copied'); }}>Copy link</Button></div>}
+        <div className="space-y-2">{(data ?? []).map((invite: any) => <div key={invite.id} className="rounded border p-3 text-sm"><div className="text-muted-foreground">{invite.email || 'No email'} / {invite.used_at ? 'Team submitted' : 'Awaiting Team Owner'}</div></div>)}</div>
       </CardContent>
     </Card>
   );
