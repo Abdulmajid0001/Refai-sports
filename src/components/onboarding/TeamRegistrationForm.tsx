@@ -32,6 +32,7 @@ type TeamUploads = {
 export function TeamRegistrationForm() {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const inviteToken = new URLSearchParams(window.location.search).get('invite')?.trim() ?? '';
 
   const [saving, setSaving] = useState(false);
   const [uploads, setUploads] = useState<TeamUploads>({});
@@ -167,7 +168,7 @@ export function TeamRegistrationForm() {
       <CardContent>
         <form className="space-y-8" onSubmit={submit}>
           <Section title="Invite">
-            <Field name="invite_token" label="League Invite Token" required />
+            <Field name="invite_token" label="League Invite Token" defaultValue={inviteToken} required />
           </Section>
 
           <Section title="Team Identity">
