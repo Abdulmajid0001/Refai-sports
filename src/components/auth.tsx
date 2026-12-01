@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Eye, EyeOff } from "lucide-react";
 
 export const Route = createFileRoute("/auth")({ component: AuthPage });
 
@@ -23,6 +24,8 @@ const signUpSchema = signInSchema.extend({
 function AuthPage() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [showSignInPassword, setShowSignInPassword] = useState(false);
+  const [showSignUpPassword, setShowSignUpPassword] = useState(false);
 
   async function handleSignIn(formData: FormData) {
     setLoading(true);
@@ -95,7 +98,7 @@ function AuthPage() {
                   </div>
                   <div>
                     <Label htmlFor="si-password">Password</Label>
-                    <Input id="si-password" name="password" type="password" required minLength={6} maxLength={72} />
+                    <div className="relative"><Input id="si-password" name="password" type={showSignInPassword ? "text" : "password"} required minLength={6} maxLength={72} className="pr-10" /><Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-9 w-9" onClick={() => setShowSignInPassword((value) => !value)} aria-label={showSignInPassword ? "Hide password" : "Show password"}>{showSignInPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></div>
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? "Signing in…" : "Sign in"}
@@ -120,7 +123,7 @@ function AuthPage() {
                   </div>
                   <div>
                     <Label htmlFor="su-password">Password</Label>
-                    <Input id="su-password" name="password" type="password" required minLength={6} maxLength={72} />
+                    <div className="relative"><Input id="su-password" name="password" type={showSignUpPassword ? "text" : "password"} required minLength={6} maxLength={72} className="pr-10" /><Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 h-9 w-9" onClick={() => setShowSignUpPassword((value) => !value)} aria-label={showSignUpPassword ? "Hide password" : "Show password"}>{showSignUpPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</Button></div>
                   </div>
                   <Button type="submit" className="w-full" disabled={loading}>
                     {loading ? "Creating…" : "Create account"}
