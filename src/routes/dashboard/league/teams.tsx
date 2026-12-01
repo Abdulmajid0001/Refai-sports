@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/use-auth';
 import { RoleGuard } from '@/components/auth/RoleGuard';
+import { InviteManager } from '@/components/onboarding/InviteManager';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
@@ -51,19 +52,18 @@ function LeagueTeamsPage() {
 
   const updateTeamStatus = useMutation({
     mutationFn: async ({ id, status }: { id: string; status: string }) => {
-      const { error } = await supabase
-        .from('team_registrations')
-        .update({ status })
-        .eq('id', id);
+      const { error } = await supabase.rpc('review_team_registration' as never, { p_registration_id: id, p_status: status, p_note: null } as never);
 
       if (error) throw error;
     },
     onSuccess: () => {
-      toast.success('Team status updated');
+      toast.success('Team status updated. Approved teams are activated for fixtures automatically.');
       qc.invalidateQueries({ queryKey: ['league-dashboard-teams'] });
     },
     onError: (err) => toast.error(err instanceof Error ? err.message : 'Could not update team'),
   });
+
+  const activeLeague = (leagues ?? []).find((league) => league.status === 'approved') ?? null;
 
   const activateTeam = useMutation({
     mutationFn: async (id: string) => {
@@ -100,7 +100,7 @@ function LeagueTeamsPage() {
         ) : (teams ?? []).length === 0 ? (
           <Card>
             <CardContent className="pt-6 text-sm text-muted-foreground">
-              No team registrations yet.
+              No team registrations yet. Invite a Team Owner to begin a team registration.
             </CardContent>
           </Card>
         ) : (
@@ -177,6 +177,7 @@ function LeagueTeamsPage() {
             ))}
           </div>
         )}
+        {activeLeague && <InviteManager leagueId={activeLeague.id} />}
       </div>
     </RoleGuard>
   );
